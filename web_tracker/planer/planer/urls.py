@@ -20,6 +20,7 @@ from route_planer import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    # path('', views.index),
     path('', views.multiroute),
+    path('login', views.login, name="login"),
+    # path('logout', views.logout),
 ]
