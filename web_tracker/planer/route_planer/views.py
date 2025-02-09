@@ -61,3 +61,8 @@ def login(request):
     context["form"] = forma.Login()
 
     return render(request, 'login.html', context)
+
+
+
+def new_func(request):
+    return render(request, 'login.html', {})
