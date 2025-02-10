@@ -22,5 +22,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('map', views.multiroute),
     path('login', views.login, name="login"),
-    # path('logout', views.logout),
+    path('logout', views.logout),
 ]
