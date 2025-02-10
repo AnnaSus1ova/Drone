@@ -5,7 +5,7 @@ from django.contrib.auth import login as lin
 from django.contrib.auth import logout as lout
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
-
+from django.shortcuts import redirect
 
 
 import route_planer.forms as forma
@@ -67,13 +67,14 @@ def login(request):
     return render(request, 'login.html', context)
 
 
+@login_required(redirect_field_name="asked_page", login_url="login")
+
 def logout(request):
     context = {}
     lout(request)
     # print(request.user.is_authenticated) #Проверка, зареган ли пользователь
     context["form"] = forma.Login()
     return render(request, 'login.html', context)
-
 
 
 def new_func(request):

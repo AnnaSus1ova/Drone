@@ -126,3 +126,45 @@ STATICFILES_DIRS = [
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+
+    "formatters": {
+        "main_format": {
+            "format": "{asctime} - {levelname} - {module} - {filename}>>>{message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "level": "INFO",
+            "class": "logging.StreamHandler",
+            "formatter": "main_format",
+        },
+        'file': {
+            'class': 'logging.FileHandler',
+            # 'formater': 'main_format',
+            'filename': 'logs.log'
+        },
+    },
+    "loggers": {
+        # "django": {
+        #     "handlers": ["console"],
+        #     "propagate": True,
+        # },
+        # "django.request": {
+        #     "handlers": ["file"],
+        #     "level": "ERROR",
+        #     "propagate": False,
+        # },
+        "main": {
+            "handlers": ["console", 'file'],
+            "level": "INFO",
+            'propagate': True,
+            # "filters": ["special"],
+        },
+    },
+}

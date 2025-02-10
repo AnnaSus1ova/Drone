@@ -23,4 +23,5 @@ urlpatterns = [
     path('map', views.multiroute),
     path('login', views.login, name="login"),
     path('logout', views.logout),
+    path('', views.index)
 ]

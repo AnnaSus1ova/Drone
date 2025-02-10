@@ -2,3 +2,4 @@
 .idea
 web_tracker/planer/planer/__pycache__/
 web_tracker/planer/route_planer/__pycache__/
+web_tracker/planer/logs.log
