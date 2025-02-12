@@ -1,0 +1,73 @@
+html, body, main {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+}
+#map {
+    width: 70%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+}
+
+header{
+    height: 10%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: start;
+    flex-wrap: wrap;
+}
+
+.nav_a{
+    text-decoration: none;
+    display: block;
+    margin: 20px;
+    border: #1b1b1b solid 3px;
+    color: #1b1b1b;
+    padding: 10px;
+}
+
+header > nav{
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    height: 100%;
+}
+.top_data {
+    height: 70%;
+    display: flex;
+}
+
+.display{
+    background-color: grey;
+    text-align: center;
+    width: 100%;
+    /*aspect-ratio: 1 / 1;*/
+}
+
+.left_data{
+    display: flex;
+    flex-wrap: wrap;
+    width: 30%;
+}
+
+.info_view{
+    width: 80%;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    height: 5%;
+}
+
+.info_view > button{
+    padding: 5px;
+}
+
+#actions {
+    display: block;
+    width: 100%;
+    background-color: #4b5257;
+    /*height: 60%;*/
+}

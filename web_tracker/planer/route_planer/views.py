@@ -27,6 +27,9 @@ def multiroute(request):
         'page': {
             'name': 'Карта'
         },
+        'map' : {
+            'drone_coords': [55.750625, 37.626],
+        },
         'statuscode': 200,
         'status': 'success',
         'message': 'Hello World!'
@@ -79,3 +82,9 @@ def logout(request):
 
 def new_func(request):
     return render(request, 'login.html', {})
+
+
+def error_404_view(request, exception):
+    # we add the path to the 404.html file
+    # here. The name of our HTML file is 404.html
+    return render(request, '404.html')

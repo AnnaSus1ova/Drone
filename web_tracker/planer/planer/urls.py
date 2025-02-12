@@ -17,6 +17,8 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from route_planer import views
+from django.urls import include
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -25,3 +27,4 @@ urlpatterns = [
     path('logout', views.logout),
     path('', views.index)
 ]
+# handler404 = 'route_planer.views.error_404_view'

@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-8t1kby*80q)puss_s=9_96#)=n0vh5c$-+2=(_5=k!ybpv%ece
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -146,25 +146,28 @@ LOGGING = {
         },
         'file': {
             'class': 'logging.FileHandler',
+            'filename': 'logs.log',
             # 'formater': 'main_format',
-            'filename': 'logs.log'
         },
     },
     "loggers": {
-        # "django": {
-        #     "handlers": ["console"],
-        #     "propagate": True,
-        # },
-        # "django.request": {
-        #     "handlers": ["file"],
-        #     "level": "ERROR",
-        #     "propagate": False,
-        # },
+        "django": {
+            "handlers": ["console", 'file'],
+            "propagate": True,
+            'formater': 'main_format',
+        },
+        "django.request": {
+            "handlers": ["file"],
+            "level": "ERROR",
+            "propagate": False,
+            'formater': 'main_format',
+        },
         "main": {
             "handlers": ["console", 'file'],
             "level": "INFO",
             'propagate': True,
             # "filters": ["special"],
+            'formater': 'main_format',
         },
     },
 }
