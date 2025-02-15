@@ -27,4 +27,4 @@ urlpatterns = [
     path('logout', views.logout),
     path('', views.index)
 ]
-# handler404 = 'route_planer.views.error_404_view'
+handler404 = 'route_planer.views.error_404_view'
