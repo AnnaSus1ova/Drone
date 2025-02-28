@@ -3,12 +3,14 @@ html, body, main {
     height: 100%;
     padding: 0;
     margin: 0;
+    overflow: hidden;
 }
 #map {
     width: 70%;
-    height: 100%;
+    height: 85vh;
     padding: 0;
-    margin: 0;
+    margin-top: 0.7%;
+    border: 2px solid black;
 }
 
 header{
@@ -43,31 +45,124 @@ header > nav{
     background-color: grey;
     text-align: center;
     width: 100%;
+    height: 30%;
+    padding: auto;
+    border: 2px solid black;
+    border-radius: 10px;
+    margin-bottom: 1% ;
     /*aspect-ratio: 1 / 1;*/
 }
 
-.left_data{
+aside {
     display: flex;
     flex-wrap: wrap;
-    width: 30%;
+    width: 25%;
+    height: 85vh;
+    margin: 0.5%;
 }
 
-.info_view{
-    width: 80%;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    flex-wrap: wrap;
-    height: 5%;
-}
-
-.info_view > button{
-    padding: 5px;
-}
-
-#actions {
-    display: block;
+.info_view {
+    border: 2px solid black;
+    border-radius: 10px;
     width: 100%;
-    background-color: #4b5257;
-    /*height: 60%;*/
+    height: 70%;
+}
+
+.info_view .buttons {
+    display: flex;
+    justify-content: center;
+}
+
+.info_view button{
+    padding: 1%;
+    margin: 0% 5%; 
+}
+
+.info_view p {
+    text-align: center;
+    font-size: small;
+}
+
+#quick-display {
+    margin: 1%;
+    border: 2px black solid;
+    border-radius: 10px;
+    height: 84%;
+    display: none;
+}
+
+#action-display {
+    margin: 1%;
+    border: 2px black solid;
+    border-radius: 10px;
+    height: 84%;
+    display: block;
+}
+
+#status-display {
+    margin: 1%;
+    border: 2px black solid;
+    border-radius: 10px;
+    height: 84%;
+    display: none;
+}
+
+#message-display {
+    margin: 1%;
+    border: 2px black solid;
+    border-radius: 10px;
+    height: 84%;
+    display: none;
+}
+
+.mission-controls {
+    height: 45%;
+    border: solid 1px black;
+    border-radius: 10px;
+}
+
+.mission-controls label {
+    margin-left: 5%;
+}
+
+.mission-controls input {
+    width: 10%;
+    height: 10%;
+    margin-left: 5%;
+}
+
+#restart-button {
+    position: fixed;
+    left: 10%;
+    bottom: 35%;
+}
+
+.actions {
+    height: 35%;
+    border: solid 1px black;
+    border-radius: 10px;
+}
+
+.actions select {
+    margin-left: 5%;
+}
+
+#arm-button {
+    position: fixed;
+    left: 12%;
+}
+
+.shortcut-modes {
+    height: 20%;
+    border: solid 1px black;
+    border-radius: 10px;
+}
+
+.shortcut-modes .buttons {
+    display: flex;
+    justify-content: center;
+}
+
+.shortcut-modes .buttons button {
+    margin: 0% 5%;
 }

@@ -1,4 +1,5 @@
 {% include 'predictions/head.html' %}
+{% load static %}
 {% block content %}
 <body>
 <header>
@@ -9,25 +10,93 @@
 </header>
 
 
-
 <main>
     <article class="top_data">
-        <div class="left_data">
-            <div class="display">Display</div>
+        <aside>
+            <div class="display">
+                <h3>Display</h3>
+            </div>
             <div class="info_view">
-                <button>Quick</button>
-                <button>Action</button>
-                <button>Status</button>
-                <button>Message</button>
-            </div>
-            <div id="actions">
+                <p>Info view</p>
 
+                <div class="buttons">
+                    <button id="quick-button">Quick</button>
+                    <button id="action-button">Actions</button>
+                    <button id="status-button">Status</button>
+                    <button id="message-button">Messages</button>
+                </div>
+
+                <div id="quick-display">
+                    <p>Quick</p>
+                </div>
+
+                <div id="action-display">
+
+                    <div class="mission-controls">
+                        <p>Mission Controls</p>
+                        <label>
+                            <label>Current WP:</label>
+                            <select name="current-wp" id="current-wp">
+                                <option value="val1">Point 1</option>
+                                <option value="val2">Point 2</option>
+                                <option value="val3">Point 3</option>
+                            </select>
+                        </label>
+                        <button>Go To Waypoint</button>  
+                        <br><br>  
+                        <input type="number" id="altitude">
+                        <button>Change Altitude</button>
+                        <button id="restart-button">Restart Mission</button>
+                        <br><br>
+                        <input type="number" id="speed">
+                        <button>Change Speed</button>
+                        <br><br>
+                    </div>
+
+                    <div class="actions">
+                        <p>Actions</p>
+                        <select>
+                            <option value="">Action 1</option>
+                            <option value="">Action 2</option>
+                            <option value="">Action 3</option>
+                        </select>
+                        <button>Execute Action</button>
+                        <button id="arm-button">ARM</button>
+                        <br><br>
+                        <select>
+                            <option value="">Auto</option>
+                            <option value="">Stabilize</option>
+                            <option value="">Loiter</option>
+                            <option value="">RTL</option>
+                        </select>
+                        <button>Set Mode</button>
+                    </div>
+
+                    <div class="shortcut-modes">
+                        <p>Shortcut Modes</p>
+                        <div class="buttons">
+                            <button>Auto</button>
+                            <button>Stabillize</button>
+                            <button>Loiter</button>
+                            <button>RTL</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="status-display">
+                    <p>Status</p>
+                </div>
+
+                <div id="message-display">
+                    <p>Messages</p>
+                </div>
+
+                <script src="{% static 'scripts/info_view.js' %}" type="text/javascript"></script>
             </div>
-        </div>
+        </aside>
         <div id="map"></div>
     </article>
 </main>
-
 
 </body>
 {% endblock %}
