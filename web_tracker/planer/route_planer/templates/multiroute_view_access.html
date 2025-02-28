@@ -98,6 +98,49 @@
     </article>
 </main>
 
+
+<div id="myModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <p>ID:</p>
+        <p>Статус: -</p>
+        <p>Ожидают: -</p>
+        <p>HDOP: -</p>
+        <p>SATS: -</p>
+        
+        <label class="checkbox">
+            <input type="checkbox"> Подтверждение миссии
+        </label>
+        <label class="checkbox">
+            <input type="checkbox"> Разрешение на полет
+        </label>
+
+        <button class="button arm">Arm</button>
+        <button class="button disarm">Disarm</button>
+        <button class="button kill-switch">Kill switch</button>
+    </div>
+</div>
+
+<script>
+    var modal = document.getElementById("myModal");
+    var btn = document.getElementById("arm-button");
+    var span = document.getElementsByClassName("close")[0];
+
+    btn.onclick = function() {
+        modal.style.display = "block";
+    }
+
+    span.onclick = function() {
+        modal.style.display = "none";
+    }
+
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+</script>
+
 </body>
 {% endblock %}
 </html>
