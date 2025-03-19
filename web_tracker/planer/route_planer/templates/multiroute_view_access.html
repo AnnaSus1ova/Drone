@@ -2,6 +2,7 @@
 {% load static %}
 {% block content %}
 <body>
+
 <header>
  <nav>
      <a href="/fight_data" class="nav_a">Flight Data</a>
@@ -13,9 +14,9 @@
 <main>
     <article class="top_data">
         <aside>
-            <div class="display">
+            <!-- <div class="display">
                 <h3>Display</h3>
-            </div>
+            </div> -->
             <div class="info_view">
                 <p>Info view</p>
 
@@ -33,50 +34,62 @@
                 <div id="action-display">
 
                     <div class="mission-controls">
+                        <!-- <br> -->
                         <p>Mission Controls</p>
+                        <br>
                         <label>
-                            <label>Current WP:</label>
+                            <label id="current-wp">Current WP:</label>
                             <select name="current-wp" id="current-wp">
                                 <option value="val1">Point 1</option>
                                 <option value="val2">Point 2</option>
                                 <option value="val3">Point 3</option>
                             </select>
                         </label>
-                        <button>Go To Waypoint</button>  
-                        <br><br>  
-                        <input type="number" id="altitude">
-                        <button>Change Altitude</button>
-                        <button id="restart-button">Restart Mission</button>
-                        <br><br>
-                        <input type="number" id="speed">
-                        <button>Change Speed</button>
-                        <br><br>
-                    </div>
 
+                        <br><br>  
+                        <button id="button-change-altitude">Change Altitude</button>
+                        <input type="number" id="altitude">
+                        <br><br>
+                        <button id="button-change-speed">Change Speed</button>
+                        <input type="number" id="speed">
+                        <!-- <br><br> -->
+                        <div class="buttons">
+                            <button id="restart-button">Restart Mission</button>
+                            <button id="go-to-waypoint">Go To Waypoint</button>  
+                        </div>
+
+                    </div>
+                    <hr style="border: 1px solid black; width: 100%;">
                     <div class="actions">
                         <p>Actions</p>
-                        <select>
+                        <button id="button-execute">Execute Action</button>
+                        <select id="select-action">
                             <option value="">Action 1</option>
                             <option value="">Action 2</option>
                             <option value="">Action 3</option>
                         </select>
-                        <button>Execute Action</button>
-                        <button id="arm-button">ARM</button>
+                        
                         <br><br>
-                        <select>
+                        <button id="button-set-mode">Set Mode</button>
+                        <select id="select-mode">
                             <option value="">Auto</option>
                             <option value="">Stabilize</option>
                             <option value="">Loiter</option>
                             <option value="">RTL</option>
                         </select>
-                        <button>Set Mode</button>
+                        <br><br>
+                        <button id="arm-button">ARM</button>
+
                     </div>
+                    <hr style="border: 1px solid black; width: 100%;">
 
                     <div class="shortcut-modes">
                         <p>Shortcut Modes</p>
                         <div class="buttons">
                             <button>Auto</button>
                             <button>Stabillize</button>
+                        </div>
+                        <div class="buttons">
                             <button>Loiter</button>
                             <button>RTL</button>
                         </div>
