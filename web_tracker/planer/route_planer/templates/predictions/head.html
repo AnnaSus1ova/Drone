@@ -7,8 +7,64 @@
     <link rel="icon" href="{% static 'imgs/ico.ico' %}" type="image/x-icon">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="{% static 'style/style.css' %}">
+    <style>
+        .numbered-marker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: green;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-weight: bold;
+            font-size: 12px;
+            text-align: center;
+            border: 2px solid white;
+        }
+        .zone-marker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: red;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-weight: bold;
+            font-size: 12px;
+            text-align: center;
+            border: 2px solid white;
+        }
+        .controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        .controls button {
+            display: block;
+            margin: 5px 0;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        .zone-polygon {
+            stroke: true;
+            color: 'red';
+        }
+    </style>
 </head>
 <body>
+    <div class="controls">
+        <div id="zone-instructions" style="display: none; margin-top: 10px;">
+            Кликайте на карту, чтобы добавить точки зоны. Нажмите "Готово" для завершения.
+        </div>
+    </div>
+
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -25,51 +81,248 @@
 
                 L.control.attribution({
                     prefix: '<a href="https://osm.org/copyright"></a>'
-                    }).addTo(map);
-
-                const customIcon = L.icon({
-                    iconUrl: 'https://cdn.rawgit.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',                    
-                    iconSize: [25, 41],
-                    iconAnchor: [12, 41],
-                    popupAnchor: [1, -34]
-                });
+                }).addTo(map);
 
                 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 }).addTo(map);
 
-
-                var can_click = true
+                let can_click = true;
+                let isAddingZone = false;
                 const markers = [];
-                if (can_click == true) {
-                    map.on('click', function(e) {
-                    const newMarker = L.marker(e.latlng, {
-                        icon: customIcon  
-                    })
-                    .addTo(map)
-                    .bindPopup(`Координаты: ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`)
-                    .openPopup();
-                    
-                    markers.push(newMarker);
-                    
-                    console.log('Добавлена новая точка:', e.latlng);
-                });
+                const zoneMarkers = [];
+                const zones = [];
+                let polyline = null;
+                let zonePolyline = null;
+                let zonePolygon = null;
+                let finishButton = null;
+                
+                function createNumberedIcon(number, isZone = false) {
+                    return L.divIcon({
+                        className: isZone ? 'zone-marker' : 'numbered-marker',
+                        html: number.toString(),
+                        iconSize: [24, 24],
+                        iconAnchor: [12, 12]
+                    });
                 }
+
+                function updatePolyline() {
+                    if (polyline) {
+                        map.removeLayer(polyline);
+                    }
+                    
+                    const latlngs = markers.map(marker => marker.getLatLng());
+                    
+                    if (latlngs.length >= 2) {
+                        polyline = L.polyline(latlngs, {
+                            color: 'green',
+                            weight: 3,
+                            opacity: 0.7
+                        }).addTo(map);
+                    }
+                }
+
+                function updateZonePolyline() {
+                    if (zonePolyline) {
+                        map.removeLayer(zonePolyline); // Удаляем старую линию
+                    }
+                    
+                    const latlngs = zoneMarkers.map(marker => marker.getLatLng()); // Получаем координаты всех точек зоны
+                    
+                    if (latlngs.length >= 2) {
+                        zonePolyline = L.polyline(latlngs, { // Создаем новую линию
+                            color: 'red',
+                            weight: 3,
+                            opacity: 0.7,
+                        }).addTo(map);
+                    }
+                }
+
+                function updateMarkerNumbers() {
+                    markers.forEach((marker, index) => {
+                        marker.setIcon(createNumberedIcon(index + 1));
+                        const latlng = marker.getLatLng();
+                        marker.setPopupContent(`Координаты: ${latlng.lat.toFixed(4)}, ${latlng.lng.toFixed(4)}`);
+                    });
+                }
+
+                function removeMarker(marker) {
+                    const index = markers.indexOf(marker);
+                    if (index !== -1) {
+                        map.removeLayer(marker);
+                        markers.splice(index, 1);
+                        updateMarkerNumbers();
+                        updatePolyline();
+                        console.log('Точка №' + (index + 1) + ' удалена');
+                    }
+                }
+
+                function isPointInZones(latlng) {
+                    return zones.some(zone => {
+                        return L.polygon(zone.getLatLngs()[0]).getBounds().contains(latlng);
+                    });
+                }
+
+                function finishZone() {
+                    if (zoneMarkers.length >= 2) {
+                        const latlngs = zoneMarkers.map(marker => marker.getLatLng());
+                        zonePolygon = L.polygon(latlngs, {
+                            color: 'red',
+                            fillColor: 'red',
+                            fillOpacity: 0.2,
+                            weight: 2
+                        }).addTo(map);
+                        
+                        zones.push(zonePolygon);
+                        zonePolygon.bindPopup("Запрещенная зона").openPopup();
+                        
+                        // Очищаем маркеры зоны (но оставляем полигон)
+                        zoneMarkers.forEach(marker => map.removeLayer(marker));
+                        zoneMarkers.length = 0;
+                        
+                        isAddingZone = false;
+                        can_click = true;
+                        
+                        // Удаляем кнопку "Готово"
+                        if (finishButton) {
+                            finishButton.remove();
+                            finishButton = null;
+                        }
+                        
+                        document.getElementById('zone-instructions').style.display = 'none';
+                        console.log('Запрещенная зона создана');
+                    } else {
+                        alert('Для создания зоны нужно минимум 2 точки!');
+                    }
+                }
+
+                function cancelZone() {
+                    // Удаляем все маркеры зоны
+                    zoneMarkers.forEach(marker => map.removeLayer(marker));
+                    zoneMarkers.length = 0;
+                    
+                    isAddingZone = false;
+                    can_click = true;
+                    
+                    // Удаляем кнопку "Готово"
+                    if (finishButton) {
+                        finishButton.remove();
+                        finishButton = null;
+                    }
+                    
+                    document.getElementById('zone-instructions').style.display = 'none';
+                    console.log('Создание зоны отменено');
+                }
+
+                map.on('click', function(e) {
+                    if (!can_click) return;
+                    
+                    if (isAddingZone) {
+                        // Добавляем точку для зоны
+                        const markerNumber = zoneMarkers.length + 1;
+                        const newMarker = L.marker(e.latlng, {
+                            icon: createNumberedIcon(markerNumber, true),
+                            draggable: false
+                        })
+                        .addTo(map)
+                        .bindPopup(`Точка зоны ${markerNumber}: ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`)
+                        .openPopup();
+                        
+                        // Добавляем обработчик для удаления точки зоны по клику
+                        newMarker.on('click', function(ev) {
+                            if (isAddingZone) {
+                                ev.originalEvent.stopPropagation(); // Предотвращаем всплытие
+                                const index = zoneMarkers.indexOf(newMarker);
+                                if (index !== -1) {
+                                    map.removeLayer(newMarker);
+                                    zoneMarkers.splice(index, 1);
+                                    updateZonePolyline();
+                                    console.log('Точка зоны удалена');
+                                }
+                            }
+                        });
+                        
+                        zoneMarkers.push(newMarker);
+                        updateZonePolyline(); 
+                        console.log('Добавлена точка зоны №' + markerNumber + ':', e.latlng);
+                    } else {
+                        // Проверяем, не попадает ли точка в запрещенную зону
+                        if (isPointInZones(e.latlng)) {
+                            alert('Эта точка находится в запрещенной зоне!');
+                            return;
+                        }
+                        
+                        // Добавляем обычную точку
+                        const markerNumber = markers.length + 1;
+                        const newMarker = L.marker(e.latlng, {
+                            icon: createNumberedIcon(markerNumber),
+                            draggable: true
+                        })
+                        .addTo(map)
+                        .bindPopup(`Координаты: ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`)
+                        .openPopup();
+                        
+                        newMarker.on('click', function() {
+                            removeMarker(newMarker);
+                        });
+                        
+                        markers.push(newMarker);
+                        updatePolyline();
+                        
+                        console.log('Добавлена новая точка №' + markerNumber + ':', e.latlng);
+                    }
+                });
+                
+                document.getElementById('add-zone').addEventListener('click', function() {
+                    isAddingZone = true;
+                    can_click = true; // Разрешаем клики для добавления точек зоны
+                    document.getElementById('zone-instructions').style.display = 'block';
+                    
+                    // Создаем кнопку "Готово"
+                    if (!finishButton) {
+                        finishButton = document.createElement('button');
+                        finishButton.textContent = 'Готово';
+                        finishButton.style.marginTop = '10px';
+                        finishButton.addEventListener('click', finishZone);
+                        
+                        const controls = document.querySelector('.controls');
+                        controls.appendChild(finishButton);
+                    }
+                    
+                    console.log('Режим добавления запрещенной зоны активирован');
+                });
                 
                 document.getElementById('clear-markers').addEventListener('click', function() {
                     markers.forEach(marker => map.removeLayer(marker));
                     markers.length = 0;
-                    console.log('Все маркеры удалены');
+                    
+                    if (polyline) {
+                        map.removeLayer(polyline);
+                        polyline = null;
+                    }
+                    
+                    console.log('Все маркеры и линии удалены');
                 });
+                
+                document.getElementById('clear-zones').addEventListener('click', function() {
+                    zones.forEach(zone => map.removeLayer(zone));
+                    zones.length = 0;
+                    zoneMarkers.forEach(marker => map.removeLayer(marker));
+                    zoneMarkers.length = 0;
 
+                    if (zonePolyline) {
+                        map.removeLayer(zonePolyline);
+                        zonePolyline = null;
+                    }
+                                    
+                    console.log('Все запрещенные зоны удалены');
+                });
                 
                 console.log('Карта успешно инициализирована');
             } catch (e) {
                 console.error('Ошибка при создании карты:', e);
             }
-            
         });
     </script>
-    
 </body>
 </html>
