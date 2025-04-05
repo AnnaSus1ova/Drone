@@ -1,74 +1,39 @@
-html, body, main {
-    width: 100%;
-    height: 100%;
+body, html {
     margin: 0;
     padding: 0;
+    height: 100%;
+    font-family: Arial, sans-serif;
     overflow: hidden;
 }
 
-#map {
-    width: 70%;
-    height: 85vh;
-    margin-top: 0.7%;
-    border: 2px solid black;
+.container {
+    display: flex;
+    height: 100%;
 }
 
-header {
-    height: 10%;
+
+nav {
     display: flex;
-    align-items: center;
-    justify-content: flex-start;
+    flex-direction: column; /* Элементы будут располагаться вертикально */
+    align-items: flex-start; /* Выравнивание по левому краю */
+    padding: 10px;
     width: 100%;
-    flex-wrap: wrap;
 }
 
 .nav_a {
     text-decoration: none;
-    display: block;
-    margin: 20px;
-    border: 3px solid #1b1b1b;
+    margin: 5px 0; /* Отступ только сверху и снизу */
+    border: 1px solid #1b1b1b;
     color: #1b1b1b;
-    padding: 20px;
+    padding: 10px;
+    background-color: white;
+    cursor: pointer;
+    display: block; /* Изменено с flex на block */
+    width: calc(100% - 20px); /* Ширина 100% минус padding */
+    box-sizing: border-box; /* Учитываем padding в ширине */
+    text-align: center; /* Текст выровнен по левому краю */
 }
 
-header > nav {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    height: 100%;
-}
-
-.top_data {
-    display: flex;
-    height: 70%;
-}
-
-.display {
-    font-size: large;
-    background-color: gray;
-    text-align: center;
-    width: 100%;
-    height: 30%;
-    padding: auto;
-    border: 2px solid black;
-    border-radius: 10px;
-    margin-bottom: 1%;
-}
-
-aside {
-    display: flex;
-    flex-wrap: wrap;
-    width: 25%;
-    height: 85vh;
-    margin: 1%;
-}
-
-.info_view {
-    width: 100%;
-    height: 100%;
-    border: 2px solid black;
-    border-radius: 10px;
-}
 
 .info_view .buttons button {
     margin: 1% 5%;
@@ -76,154 +41,25 @@ aside {
     max-width: 250px;
 }
 
-.info_view .buttons {
-    display: flex;
-    justify-content: center;
-    margin: 5% 2%;
+
+.actions .buttons button {
+    margin: 1% 5%;
+    width: 80%;
+    max-width: 250px;
 }
 
-.info_view button {
-    padding: 1%;
-    margin: 0 5%;
+.shortcut-modes .buttons button {
+    margin: 1% 5%;
+    width: 80%;
+    max-width: 250px;
 }
 
-#quick-display, #status-display, #message-display {
-    margin: 1%;
-    height: 84%;
-    display: none;
-}
-
-#action-display {
-    margin: 1%;
-    border: 2px solid black;
-    border-radius: 10px;
-    height: 84%;
-}
-
-.mission-controls, .actions, .shortcut-modes {
-    width: 100%;
-}
-
-.mission-controls label, .mission-controls input, .mission-controls button {
-    margin-left: 3%;
-}
-
-.mission-controls input, .actions select {
-    width: 100px;
-}
-
-#altitude, #speed {
-    width: 117px;
-}
-
-.mission-controls .buttons button, .actions button {
-    margin: 0 5%;
-    width: 120px;
-}
-
-#restart-button, #go-to-waypoint {
-    width: 220px;
-    display: block;
-    margin-left: 5px;
-}
-
-#arm-button {
-    width: 100%;
-    max-width: 250px;  /* Максимальная ширина кнопки */
-    margin-bottom: 30px;
-}
-
-#button-change-altitude, #button-change-speed, #button-execute, #button-set-mode {
-    width: 100%;
-    max-width: 250px;  /* Максимальная ширина кнопки */
-}
-
-.modal {
-    display: none;
-    position: fixed;
-    z-index: 1;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    overflow: auto;
-}
-
-.modal-content {
-    background-color: #fefefe;
-    margin: 15% auto;
-    padding: 20px;
-    border: 1px solid #888;
-    width: 300px;
-    max-width: 90%;
-}
-
-.close {
-    color: #aaa;
-    float: right;
-    font-size: 28px;
-    font-weight: bold;
-}
-
-.close:hover, .close:focus {
-    color: black;
-    cursor: pointer;
-}
-
-.button {
-    width: 100%;
-    padding: 10px;
-    margin: 10px 0;
-    border: none;
-    border-radius: 5px;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-.button.arm {
-    background-color: #4CAF50;
-    border: 2px solid #4CAF50;
-    color: white;
-    transition: background-color 0.3s, color 0.3s;
-}
-
-.button.disarm {
-    background-color: #f44336;
-    border: 2px solid #f44336;
-    color: white;
-    transition: background-color 0.3s, color 0.3s;
-}
-
-.checkbox {
-    display: block;
-    margin: 15px 0;
-}
-
-.kill-switch {
-    background-color: black;
-    color: white;
-    border: 2px solid black;
-    padding: 10px 20px;
-    cursor: pointer;
-    border-radius: 5px;
-    transition: background-color 0.3s, color 0.3s;
-}
-
-.kill-switch:hover {
-    background-color: white;
-    color: black;
-}
-
-.arm:hover, .disarm:hover {
-    background-color: white;
-    color: black;
-}
 
 .info_view p, 
 .mission-controls p, 
 .actions p, 
-.shortcut-modes p{
+.shortcut-modes p,
+.sidebar p{
     display: flex;
     flex-direction: column;
     justify-content: center;  
@@ -231,85 +67,132 @@ aside {
     text-align: center;     
 }
 
-/* ---------------------------- Media Queries ---------------------------- */
 
-/* For small screens (mobile) */
-@media (max-width: 767px) {
-    #map {
-        width: 100%;
-        height: 50vh;
-        margin-top: 10px;
+.sidebar {
+    width: 300px;
+    background: white;
+    padding: 15px;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    overflow-y: auto;
+    z-index: 10;
+    border: 1px solid #1b1b1b;
+    border-top: 0px;
+}
+
+#map {
+    flex: 1;
+    height: 100%;
+    z-index: 1;
+}
+
+.numbered-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: green;
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-weight: bold;
+    font-size: 12px;
+    text-align: center;
+    border: 2px solid white;
+}
+
+.zone-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: red;
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-weight: bold;
+    font-size: 12px;
+    text-align: center;
+    border: 2px solid white;
+}
+
+.controls {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 1000;
+    background: white;
+    padding: 10px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    max-width: 300px;
+    width: auto;
+}
+
+.controls button {
+    display: block;
+    margin: 5px 0;
+    padding: 5px 10px;
+    cursor: pointer;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.zone-polygon {
+    stroke: true;
+    color: 'red';
+}
+
+#zone-instructions {
+    display: none;
+    margin-top: 10px;
+    font-size: 14px;
+    color: #333;
+}
+
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 250px;
     }
+    
+    .controls {
+        top: 5px;
+        right: 5px;
+        padding: 8px;
+        max-width: 200px;
+    }
+    
+    .controls button {
+        padding: 4px 8px;
+        font-size: 14px;
+    }
+    
+    #zone-instructions {
+        font-size: 12px;
+    }
+}
 
-    header {
+@media (max-width: 480px) {
+    .container {
         flex-direction: column;
-        align-items: center;
     }
-
-    .top_data, .display, aside {
-        flex-direction: column;
-    }
-
-    .info_view {
+    
+    .sidebar {
         width: 100%;
         height: auto;
+        max-height: 200px;
     }
-
-    .buttons button {
-        width: 100%;
-        margin: 5px 0;
-    }
-
-    .modal-content {
-        width: 90%;
-    }
-
-    .kill-switch {
-        width: 100%;
-    }
-}
-
-/* For tablets */
-@media (min-width: 768px) and (max-width: 1024px) {
+    
     #map {
-        width: 70%;
-        height: 60vh;
+        height: calc(100% - 200px);
     }
-
-    aside {
-        width: 40%;
-        margin: 2%;
+    
+    .controls {
+        max-width: 150px;
     }
-
-    .top_data {
-        flex-direction: column;
-    }
-
-    .display {
-        font-size: large;
-    }
-
-    .modal-content {
-        width: 80%;
-    }
-}
-
-/* For larger screens */
-@media (min-width: 1025px) {
-    #map {
-        width: 70%;
-        height: 85vh;
-    }
-
-    aside {
-        width: 25%;
-    }
-
-    .top_data {
-        flex-direction: row;
-    }
-
-    .display {
-        font-size: large;
+    
+    .controls button {
+        font-size: 12px;
+        padding: 3px 6px;
     }
 }

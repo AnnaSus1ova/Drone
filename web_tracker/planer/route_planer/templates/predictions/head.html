@@ -4,64 +4,129 @@
 <head>
     <title>{{ page.name }}</title>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="{% static 'imgs/ico.ico' %}" type="image/x-icon">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="{% static 'style/style.css' %}">
-    <style>
-        .numbered-marker {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-color: green;
-            color: white;
-            border-radius: 50%;
-            width: 24px;
-            height: 24px;
-            font-weight: bold;
-            font-size: 12px;
-            text-align: center;
-            border: 2px solid white;
-        }
-        .zone-marker {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-color: red;
-            color: white;
-            border-radius: 50%;
-            width: 24px;
-            height: 24px;
-            font-weight: bold;
-            font-size: 12px;
-            text-align: center;
-            border: 2px solid white;
-        }
-        .controls {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            z-index: 1000;
-            background: white;
-            padding: 10px;
-            border-radius: 5px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.2);
-        }
-        .controls button {
-            display: block;
-            margin: 5px 0;
-            padding: 5px 10px;
-            cursor: pointer;
-        }
-        .zone-polygon {
-            stroke: true;
-            color: 'red';
-        }
-    </style>
+
 </head>
 <body>
-    <div class="controls">
-        <div id="zone-instructions" style="display: none; margin-top: 10px;">
-            Кликайте на карту, чтобы добавить точки зоны. Нажмите "Готово" для завершения.
+       
+    <div class="container">
+        <!-- Меню слева -->
+        <div class="sidebar">
+                <div>
+                    <p>Навигация</p>
+                    <a href="/fight_data" class="nav_a">Flight Data</a>
+                    <a href="/flight_plan" class="nav_a">Flight Plan</a>
+                    <br>
+                    <hr>
+                    <p>Работа с маршрутом</p>
+                    <button id="clear-markers" class="nav_a">Удалить все маркеры</button>
+                    <button id="add-zone" class="nav_a">Добавить запрещенную зону</button>
+                    <button id="clear-zones" class="nav_a">Удалить все зоны</button>
+                </div>
+            <br>
+            <hr>
+            
+       
+            
+            <div class="info_view nav">
+                <p>Info view</p>
+
+                <div>
+                    <button id="quick-button" class="nav_a">Quick</button>
+                    <button id="action-button" class="nav_a">Actions</button>
+                    <button id="status-button" class="nav_a">Status</button>
+                    <button id="message-button" class="nav_a">Messages</button>
+                </div>
+                <br>
+                <hr>
+            </div>
+
+            
+            <div>
+                <div>
+                    <!-- <br> -->
+                    <p style="display: flex;
+                    flex-direction: column;
+                    justify-content: center;  
+                    align-items: center;     
+                    text-align: center; ">Mission Controls</p>
+                    <br>
+                    <label>
+                        <label id="current-wp">Current WP:</label>
+                        <select name="current-wp" id="current-wp">
+                            <option value="val1">Point 1</option>
+                            <option value="val2">Point 2</option>
+                            <option value="val3">Point 3</option>
+                        </select>
+                    </label>
+
+                    <br><br>  
+                    <button class="nav_a">Change Altitude</button>
+                    <input type="number" id="altitude">
+                    <br><br>
+                    <button class="nav_a">Change Speed</button>
+                    <input type="number" id="speed">
+                    <!-- <br><br> -->
+                    <div class="buttons">
+                        <button id="restart-button" class="nav_a">Restart Mission</button>
+                        <button id="go-to-waypoint" class="nav_a">Go To Waypoint</button>  
+                    </div>
+
+                </div>
+                <br>
+                <hr>
+            </div>
+            
+            <div class="actions">
+                <p>Actions</p>
+                <button class="nav_a">Execute Action</button>
+                <select id="select-action">
+                    <option value="">Action 1</option>
+                    <option value="">Action 2</option>
+                    <option value="">Action 3</option>
+                </select>
+                
+                <br><br>
+                <button class="nav_a">Set Mode</button>
+                <select id="select-mode">
+                    <option value="">Auto</option>
+                    <option value="">Stabilize</option>
+                    <option value="">Loiter</option>
+                    <option value="">RTL</option>
+                </select>
+                <br><br>
+                <button id="arm-button" class="nav_a">ARM</button>
+                <br>
+                <hr>
+
+            </div>
+
+            
+            <div class="shortcut-modes">
+                <p>Shortcut Modes</p>
+                <div>
+                    <button class="nav_a">Auto</button>
+                    <button class="nav_a">Stabillize</button>
+                </div>
+                <div>
+                    <button class="nav_a">Loiter</button>
+                    <button class="nav_a">RTL</button>
+                </div>
+            </div>
+
+                        
+        </div>
+        
+        <!-- Карта и элементы управления -->
+        <div id="map"></div>
+        
+        <div class="controls">
+            <div id="zone-instructions">
+                Кликайте на карту, чтобы добавить точки зоны. Нажмите "Готово" для завершения.
+            </div>
         </div>
     </div>
 
@@ -124,13 +189,13 @@
 
                 function updateZonePolyline() {
                     if (zonePolyline) {
-                        map.removeLayer(zonePolyline); // Удаляем старую линию
+                        map.removeLayer(zonePolyline);
                     }
                     
-                    const latlngs = zoneMarkers.map(marker => marker.getLatLng()); // Получаем координаты всех точек зоны
+                    const latlngs = zoneMarkers.map(marker => marker.getLatLng());
                     
                     if (latlngs.length >= 2) {
-                        zonePolyline = L.polyline(latlngs, { // Создаем новую линию
+                        zonePolyline = L.polyline(latlngs, {
                             color: 'red',
                             weight: 3,
                             opacity: 0.7,
@@ -176,14 +241,12 @@
                         zones.push(zonePolygon);
                         zonePolygon.bindPopup("Запрещенная зона").openPopup();
                         
-                        // Очищаем маркеры зоны (но оставляем полигон)
                         zoneMarkers.forEach(marker => map.removeLayer(marker));
                         zoneMarkers.length = 0;
                         
                         isAddingZone = false;
                         can_click = true;
                         
-                        // Удаляем кнопку "Готово"
                         if (finishButton) {
                             finishButton.remove();
                             finishButton = null;
@@ -197,14 +260,12 @@
                 }
 
                 function cancelZone() {
-                    // Удаляем все маркеры зоны
                     zoneMarkers.forEach(marker => map.removeLayer(marker));
                     zoneMarkers.length = 0;
                     
                     isAddingZone = false;
                     can_click = true;
                     
-                    // Удаляем кнопку "Готово"
                     if (finishButton) {
                         finishButton.remove();
                         finishButton = null;
@@ -218,7 +279,6 @@
                     if (!can_click) return;
                     
                     if (isAddingZone) {
-                        // Добавляем точку для зоны
                         const markerNumber = zoneMarkers.length + 1;
                         const newMarker = L.marker(e.latlng, {
                             icon: createNumberedIcon(markerNumber, true),
@@ -228,10 +288,9 @@
                         .bindPopup(`Точка зоны ${markerNumber}: ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`)
                         .openPopup();
                         
-                        // Добавляем обработчик для удаления точки зоны по клику
                         newMarker.on('click', function(ev) {
                             if (isAddingZone) {
-                                ev.originalEvent.stopPropagation(); // Предотвращаем всплытие
+                                ev.originalEvent.stopPropagation();
                                 const index = zoneMarkers.indexOf(newMarker);
                                 if (index !== -1) {
                                     map.removeLayer(newMarker);
@@ -246,13 +305,11 @@
                         updateZonePolyline(); 
                         console.log('Добавлена точка зоны №' + markerNumber + ':', e.latlng);
                     } else {
-                        // Проверяем, не попадает ли точка в запрещенную зону
                         if (isPointInZones(e.latlng)) {
                             alert('Эта точка находится в запрещенной зоне!');
                             return;
                         }
                         
-                        // Добавляем обычную точку
                         const markerNumber = markers.length + 1;
                         const newMarker = L.marker(e.latlng, {
                             icon: createNumberedIcon(markerNumber),
@@ -275,10 +332,9 @@
                 
                 document.getElementById('add-zone').addEventListener('click', function() {
                     isAddingZone = true;
-                    can_click = true; // Разрешаем клики для добавления точек зоны
+                    can_click = true;
                     document.getElementById('zone-instructions').style.display = 'block';
                     
-                    // Создаем кнопку "Готово"
                     if (!finishButton) {
                         finishButton = document.createElement('button');
                         finishButton.textContent = 'Готово';
@@ -324,5 +380,8 @@
             }
         });
     </script>
+
+
 </body>
+
 </html>
