@@ -11,8 +11,8 @@
                     <br>
                     <hr>
                     <p>Работа с маршрутом</p>
-                    <button id="clear-markers" class="nav_a">Удалить все маркеры</button>
                     <button id="add-zone" class="nav_a">Добавить запрещенную зону</button>
+                    <button id="clear-markers" class="nav_a">Удалить все маркеры</button>
                     <button id="clear-zones" class="nav_a">Удалить все зоны</button>
                 </div>
             <br>
@@ -114,7 +114,7 @@
         </div>
     </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<scrip src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             if (!document.getElementById('map')) {
@@ -215,6 +215,41 @@
         }).addTo(map);
     }
 }
+
+// function calculatePolygonArea(latlngs) {
+//     // Проверяем, что это замкнутый полигон (первая и последняя точки совпадают)
+//     const isClosed = latlngs.length >= 3 && 
+//                     latlngs[0].equals(latlngs[latlngs.length-1], 0.0001);
+    
+//     // Если полигон не замкнут, временно замыкаем его для расчета
+//     const points = isClosed ? latlngs : [...latlngs, latlngs[0]];
+    
+//     let area = 0;
+//     const n = points.length;
+    
+//     if (n < 3) return 0; // Нельзя рассчитать площадь для менее чем 3 точек
+    
+//     // Алгоритм шнурования (Shoelace formula) для сферических координат
+//     for (let i = 0; i < n; i++) {
+//         const j = (i + 1) % n;
+//         const point1 = points[i];
+//         const point2 = points[j];
+        
+//         // Учитываем сферическую геометрию (переводим в радианы)
+//         const x1 = point1.lng * Math.PI / 180;
+//         const y1 = point1.lat * Math.PI / 180;
+//         const x2 = point2.lng * Math.PI / 180;
+//         const y2 = point2.lat * Math.PI / 180;
+        
+//         area += x1 * y2 - x2 * y1;
+//     }
+    
+//     // Переводим результат в квадратные метры (приблизительно)
+//     const earthRadius = 6371000; // Радиус Земли в метрах
+//     const result = Math.abs(area * earthRadius * earthRadius / 2);
+    
+//     return result.toFixed(2);
+// }
 
 function updateZonePolyline() {
     if (zonePolyline) {
@@ -508,6 +543,81 @@ function setupMarkerContextMenu(marker) {
     });
 }
 
+// Добавим эту функцию для удаления конкретной зоны
+function removeSpecificZone(zone) {
+    const index = zones.indexOf(zone);
+    if (index !== -1) {
+        map.removeLayer(zone);
+        zones.splice(index, 1);
+        console.log('Запрещенная зона удалена');
+    }
+}
+
+
+map.on('contextmenu', function(e) {
+    if (isAddingZone) return;
+    
+    // Проверяем, была ли нажата зона
+    const clickedZone = zones.find(zone => {
+        return L.polygon(zone.getLatLngs()[0]).getBounds().contains(e.latlng);
+    });
+    
+    if (clickedZone) {
+        e.originalEvent.preventDefault();
+        
+        document.querySelectorAll('.marker-context-menu').forEach(menu => menu.remove());
+        
+        const menu = document.createElement('div');
+        menu.className = 'marker-context-menu';
+        menu.style.left = `${e.originalEvent.clientX}px`;
+        menu.style.top = `${e.originalEvent.clientY}px`;
+        
+        const showInfoBtn = document.createElement('button');
+        showInfoBtn.textContent = 'Информация о зоне';
+        showInfoBtn.addEventListener('click', () => {
+            const latlngs = clickedZone.getLatLngs()[0];
+            let info = '<h3>Информация о зоне</h3>';
+            latlngs.forEach((latlng, i) => {
+                info += `<p>Точка ${i+1}: ${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}</p>`;
+            });
+            
+            // const area = calculatePolygonArea(latlngs) + ' м²';
+            // info += `<p>Площадь: ${area}</p>`;
+            
+            const modal = document.createElement('div');
+            modal.className = 'coordinates-modal';
+            modal.innerHTML = info + '<button class="close-coords">Закрыть</button>';
+            document.body.appendChild(modal);
+            
+            modal.querySelector('.close-coords').addEventListener('click', () => {
+                modal.remove();
+            });
+            menu.remove();
+        });
+        
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = 'Удалить зону';
+        deleteBtn.addEventListener('click', () => {
+            removeSpecificZone(clickedZone);
+            menu.remove();
+        });
+        
+        menu.appendChild(showInfoBtn);
+        menu.appendChild(deleteBtn);
+        document.body.appendChild(menu);
+        
+        const closeMenu = (event) => {
+            if (!menu.contains(event.target)) {
+                menu.remove();
+                document.removeEventListener('click', closeMenu);
+            }
+        };
+        
+        setTimeout(() => {
+            document.addEventListener('click', closeMenu);
+        }, 10);
+    }
+});
 
                 map.on('click', function(e) {
                     if (isDragging || !can_click) return;
