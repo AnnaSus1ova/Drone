@@ -11,7 +11,6 @@ from django.shortcuts import redirect
 import route_planer.forms as forma
 
 
-
 @login_required(redirect_field_name="asked_page", login_url="login")
 def index(request):
     context = {
